@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examen: Adultez Temprana y Media</title>
+  <style>
+    :root {
+      --primary: #1F2937;
+      --secondary: #3B82F6;
+      --danger: #EF4444;
+      --bg: #F3F4F6;
+      --card: #FFFFFF;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: var(--bg);
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      user-select: none;
+    }
+    .exam-container {
+      background: var(--card);
+      width: 100%;
+      max-width: 600px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+      padding: 1.5rem;
+      margin: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    #security-warning {
+      display: none;
+      background: var(--danger);
+      color: white;
+      padding: 0.75rem;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 1rem;
+    }
+    .timer { font-size: 1.25rem; font-weight: bold; color: var(--danger); }
+    .progress { color: var(--primary); font-size: 0.9rem; font-weight: bold; }
+    .question-title { font-size: 1.1rem; color: var(--primary); line-height: 1.5; }
+    .options-grid { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem;
+      background: var(--bg);
+      border: 2px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.95rem;
+    }
+    .option-label:hover { border-color: var(--secondary); }
+    input[type="radio"] { transform: scale(1.2); }
+    .btn-submit {
+      background: var(--secondary);
+      color: white;
+      border: none;
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: background 0.3s;
+    }
+    .btn-submit:hover { background: #2563EB; }
+    #name-screen { display: flex; flex-direction: column; gap: 1rem; }
+    #name-screen h2 {
+      color: var(--primary);
+      font-size: 1.3rem;
+      margin: 0;
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 1rem;
+    }
+    #name-screen label { font-size: 0.95rem; font-weight: bold; color: var(--primary); }
+    #student-name {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      font-size: 1rem;
+      border: 2px solid #D1D5DB;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      user-select: text;
+    }
+    #student-name:focus { border-color: var(--secondary); }
+    #exam-screen { display: none; flex-direction: column; gap: 1rem; }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div class="exam-container" id="app">
+
+  <div id="name-screen">
+    <h2>Examen: Adultez Temprana y Media</h2>
+    <label for="student-name">Ingresa tu nombre completo:</label>
+    <input type="text" id="student-name" placeholder="Nombre y apellido..." autocomplete="off" />
+    <button class="btn-submit" onclick="startExam()">Comenzar Examen</button>
+  </div>
+
+  <div id="exam-screen">
+    <div id="security-warning">&#9888;&#65039; Alerta: Se detectó salida de la pestaña. El incidente ha sido registrado.</div>
+    <div class="exam-header">
+      <span class="progress" id="progress-text">Pregunta 1</span>
+      <span class="timer" id="timer-display">01:00</span>
+    </div>
+    <div id="question-area">
+      <h3 class="question-title" id="q-text"></h3>
+      <div class="options-grid" id="options-container"></div>
+    </div>
+    <button class="btn-submit" onclick="submitAnswer()">Siguiente Pregunta</button>
+  </div>
+
+</div>
+
+<script>
+  var APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQq6OugdKvPpqie55lCYUFJn5NjaiV6sdXsC0hSSPG5TUAVTa4BXwl7tOneS3z-IJN/exec";
+
+  var questions = [
+    {
+      q: "Pregunta 1. Seleccion multiple: Que caracteristica define principalmente el desarrollo cognoscitivo en la adultez media en contraste con el declive de la inteligencia fluida?",
+      options: [
+        "A) El desarrollo del pensamiento posformal.",
+        "B) La inteligencia cristalizada suele aumentar o estabilizarse.",
+        "C) El inicio de las operaciones formales de Piaget.",
+        "D) Una disminucion drastica de la creatividad."
+      ],
+      ans: 1
+    },
+    {
+      q: "Pregunta 2. Seleccion multiple: Como medico familiar, al evaluar a un paciente que experimenta una enfermedad terminal a los 25 anos, como clasificaria este evento desde la perspectiva del desarrollo humano?",
+      options: [
+        "A) Como una influencia normativa.",
+        "B) Como un evento estanco.",
+        "C) Como una influencia no normativa.",
+        "D) Como parte de la adultez emergente."
+      ],
+      ans: 2
+    },
+    {
+      q: "Pregunta 3. Verdadero o Falso: En la etapa de la adultez temprana, los ambitos del desarrollo funcionan de manera independiente; por ejemplo, la condicion fisica no tiene relacion con la vulnerabilidad a trastornos mentales.",
+      options: [
+        "A) Verdadero",
+        "B) Falso"
+      ],
+      ans: 1
+    },
+    {
+      q: "Pregunta 4. Verdadero o Falso: La crisis de la mitad de la vida en la adultez media es actualmente considerada mas como una transicion de identidad y una revision del curso de la vida, que como una crisis inevitable.",
+      options: [
+        "A) Verdadero",
+        "B) Falso"
+      ],
+      ans: 0
+    }
+  ];
+
+  var currentQ = 0;
+  var score = 0;
+  var securityFlags = 0;
+  var timeLeft = 60;
+  var timerInterval = null;
+  var studentName = "";
+
+  function startExam() {
+    var nameInput = document.getElementById("student-name").value.trim();
+    if (!nameInput) {
+      alert("Por favor, ingresa tu nombre completo antes de comenzar.");
+      return;
+    }
+    studentName = nameInput;
+    document.getElementById("name-screen").style.display = "none";
+    document.getElementById("exam-screen").style.display = "flex";
+    loadQuestion();
+  }
+
+  document.addEventListener("visibilitychange", function() {
+    if (document.hidden) {
+      securityFlags++;
+      document.getElementById("security-warning").style.display = "block";
+    }
+  });
+
+  function loadQuestion() {
+    if (currentQ >= questions.length) {
+      finishExam();
+      return;
+    }
+    clearInterval(timerInterval);
+    timeLeft = 60;
+    updateTimerDisplay();
+    timerInterval = setInterval(handleTimer, 1000);
+
+    var qData = questions[currentQ];
+    document.getElementById("progress-text").innerText = "Pregunta " + (currentQ + 1) + " de " + questions.length;
+    document.getElementById("q-text").innerText = qData.q;
+
+    var html = "";
+    for (var i = 0; i < qData.options.length; i++) {
+      html += '<label class="option-label"><input type="radio" name="answer" value="' + i + '"> ' + qData.options[i] + '</label>';
+    }
+    document.getElementById("options-container").innerHTML = html;
+  }
+
+  function handleTimer() {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      submitAnswer(true);
+    }
+  }
+
+  function updateTimerDisplay() {
+    var secs = String(timeLeft).padStart(2, "0");
+    document.getElementById("timer-display").innerText = "00:" + secs;
+  }
+
+  function submitAnswer(timeOut) {
+    if (!timeOut) {
+      var selected = document.querySelector('input[name="answer"]:checked');
+      if (!selected) {
+        alert("Debes seleccionar una opcion antes de continuar.");
+        return;
+      }
+      if (parseInt(selected.value) === questions[currentQ].ans) {
+        score++;
+      }
+    }
+    currentQ++;
+    loadQuestion();
+  }
+
+  function finishExam() {
+    clearInterval(timerInterval);
+    var finalGrade = ((score / questions.length) * 5).toFixed(2);
+
+    document.getElementById("app").innerHTML =
+      "<h2>Examen Finalizado</h2>" +
+      "<p style='font-size:1.2rem;'>Tu calificacion es: <strong>" + finalGrade + " / 5.00</strong></p>" +
+      "<p style='color:gray;'>Alertas de seguridad registradas: " + securityFlags + "</p>" +
+      "<p>Guardando resultados en la base de datos...</p>";
+
+    var payload = {
+      fecha: new Date().toLocaleString(),
+      nombre: studentName,
+      nota: finalGrade,
+      respuestasCorrectas: score,
+      alertasSeguridad: securityFlags
+    };
+
+    fetch(APP_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      body: JSON.stringify(payload)
+    }).then(function() {
+      console.log("Peticion enviada al servidor.");
+    }).catch(function(err) {
+      console.error("Error de red:", err);
+    });
+  }
+</script>
+
+</body>
+</html>
